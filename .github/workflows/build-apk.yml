@@ -127,7 +127,7 @@ jobs:
         run: |
           $rev = ((git -C external/SDL rev-parse HEAD) + ' ' + (git -C external/FNA rev-parse HEAD)).Trim()
           $stamp = 'natives\.submodules'
-          if ((Test-Path "natives\$env:ABI_DIR\libSDL3.so") -and (Test-Path $stamp) -and ((Get-Content $stamp -Raw).Trim() -eq $rev)) {
+          if ((Test-Path "natives\$env:ABI_DIR\libSDL3.so") -and (Test-Path "natives\$env:ABI_DIR\liblua54.so") -and (Test-Path $stamp) -and ((Get-Content $stamp -Raw).Trim() -eq $rev)) {
             Write-Host 'Natives up to date (cache hit).'
           } else {
             scripts\build-natives-android.ps1 -Abi $env:ABI -Clean
