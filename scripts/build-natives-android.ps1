@@ -49,8 +49,17 @@ $sdl3 = @(
 $fna3dDir = Invoke-CMakeBuild 'FNA3D' "$root\external\FNA\lib\FNA3D" (@('-DBUILD_SDL3=ON') + $sdl3)
 $faudioDir = Invoke-CMakeBuild 'FAudio' "$root\external\FNA\lib\FAudio" (@('-DBUILD_SDL3=ON') + $sdl3)
 
+$luaTag = 'v5.4.6'
+$luaSrc = Join-Path $build 'lua54-src'
+if (-not (Test-Path (Join-Path $luaSrc 'lua.h'))) {
+	Remove-Item -Recurse -Force $luaSrc -ErrorAction SilentlyContinue
+	git clone --depth 1 --branch $luaTag https://github.com/lua/lua.git $luaSrc | Out-Host
+	if ($LASTEXITCODE -ne 0) { throw "clone do Lua $luaTag falhou" }
+}
+$luaDir = Invoke-CMakeBuild 'lua54' "$root\native\lua54" @("-DLUA_SRC=$($luaSrc -replace '\\', '/')")
+
 $strip = Join-Path $ndk 'toolchains\llvm\prebuilt\windows-x86_64\bin\llvm-strip.exe'
-foreach ($so in @($sdlSo, "$fna3dDir\libFNA3D.so", "$faudioDir\libFAudio.so")) {
+foreach ($so in @($sdlSo, "$fna3dDir\libFNA3D.so", "$faudioDir\libFAudio.so", "$luaDir\liblua54.so")) {
 	$dest = Join-Path $out (Split-Path $so -Leaf)
 	Copy-Item $so $dest -Force
 	& $strip --strip-unneeded $dest
