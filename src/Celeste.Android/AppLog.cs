@@ -48,6 +48,24 @@ namespace CelesteAndroid
 			}
 		}
 
+		public static void Info(string tag, string message)
+		{
+			Log.Info(tag, message);
+			Write($"{DateTime.Now:HH:mm:ss.fff} I/{tag}: {message}");
+		}
+
+		public static void Warn(string tag, string message)
+		{
+			Log.Warn(tag, message);
+			Write($"{DateTime.Now:HH:mm:ss.fff} W/{tag}: {message}");
+		}
+
+		public static void Error(string tag, string message)
+		{
+			Log.Error(tag, message);
+			Write($"{DateTime.Now:HH:mm:ss.fff} E/{tag}: {message}");
+		}
+
 		public static void Write(string line)
 		{
 			lock (gate)
@@ -181,20 +199,49 @@ namespace CelesteAndroid
 
 		private static void StartLogcat()
 		{
+			string myPid = Android.OS.Process.MyPid().ToString();
 			var thread = new Thread(() =>
 			{
 				try
 				{
-					Java.Lang.Process process = Java.Lang.Runtime.GetRuntime()!
-						.Exec(new[] { "logcat", "-v", "threadtime", "--pid=" + Android.OS.Process.MyPid() })!;
+					Java.Lang.Process process = Java.Lang.Runtime.GetRuntime()!.Exec(new[] { "logcat", "-v", "threadtime" })!;
+					var errThread = new Thread(() =>
+					{
+						try
+						{
+							using var err = new StreamReader(process.ErrorStream!);
+							string? errLine;
+							while ((errLine = err.ReadLine()) != null)
+								Write("[logcat stderr] " + errLine);
+						}
+						catch (Exception)
+						{
+						}
+					})
+					{
+						IsBackground = true,
+						Name = "AppLog.logcat.err",
+					};
+					errThread.Start();
+
+					Write("[AppLog] captura do logcat iniciada");
 					using var reader = new StreamReader(process.InputStream!);
 					string? line;
 					while ((line = reader.ReadLine()) != null)
-						Write(line);
+					{
+						if (line.Contains(GameActivity.LogTag + ": "))
+							continue;
+						string[] parts = line.Split(' ', 5, StringSplitOptions.RemoveEmptyEntries);
+						bool mine = parts.Length > 3 && parts[2] == myPid;
+						bool system = line.Contains(" DEBUG ") || line.Contains("AndroidRuntime") || line.Contains("libc ") || line.Contains("tombstoned");
+						if (mine || system)
+							Write(line);
+					}
+					Write("[AppLog] captura do logcat terminou, código=" + process.WaitFor());
 				}
 				catch (Exception e)
 				{
-					Write("[AppLog] logcat indisponível: " + e.Message);
+					Write("[AppLog] logcat indisponível: " + e);
 				}
 			})
 			{

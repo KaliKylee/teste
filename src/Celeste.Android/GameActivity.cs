@@ -66,9 +66,9 @@ namespace CelesteAndroid
 			CultureFix.Apply();
 			surviveTimer = new System.Threading.Timer(_ => GraphicsDriver.MarkLaunchOk(this), null, SurviveMs, System.Threading.Timeout.Infinite);
 
-			FNALoggerEXT.LogInfo = msg => Log.Info(LogTag, msg);
-			FNALoggerEXT.LogWarn = msg => Log.Warn(LogTag, msg);
-			FNALoggerEXT.LogError = msg => Log.Error(LogTag, msg);
+			FNALoggerEXT.LogInfo = msg => AppLog.Info(LogTag, msg);
+			FNALoggerEXT.LogWarn = msg => AppLog.Warn(LogTag, msg);
+			FNALoggerEXT.LogError = msg => AppLog.Error(LogTag, msg);
 
 			SDL3.SDL.SDL_SetHint("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight");
 
@@ -90,14 +90,14 @@ namespace CelesteAndroid
 				}
 				else
 				{
-					Log.Warn(LogTag, "Jogo não instalado; rodando HelloGame.");
+					AppLog.Warn(LogTag, "Jogo não instalado; rodando HelloGame.");
 					using HelloGame game = new();
 					game.Run();
 				}
 			}
 			catch (Exception e)
 			{
-				Log.Error(LogTag, (e is TargetInvocationException { InnerException: not null } tie ? tie.InnerException! : e).ToString());
+				AppLog.Error(LogTag, (e is TargetInvocationException { InnerException: not null } tie ? tie.InnerException! : e).ToString());
 				throw;
 			}
 		}

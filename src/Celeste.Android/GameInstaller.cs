@@ -488,7 +488,7 @@ namespace CelesteAndroid
 			return count;
 		}
 
-		private static void Log_(string msg) => Log.Info(GameActivity.LogTag, msg);
+		private static void Log_(string msg) => AppLog.Info(GameActivity.LogTag, msg);
 
 		public void Patch()
 		{
@@ -502,7 +502,7 @@ namespace CelesteAndroid
 				Path.Combine(patcherDir, "Celeste.Android.mm.dll"),
 				staging,
 				new[] { patcherDir },
-				msg => Log.Info(GameActivity.LogTag, msg)
+				msg => AppLog.Info(GameActivity.LogTag, msg)
 			);
 			File.Move(staging, patched, overwrite: true);
 			File.WriteAllText(PatchStampFile(context), CurrentPatchStamp(context));
@@ -518,7 +518,7 @@ namespace CelesteAndroid
 				}
 				catch (Exception e)
 				{
-					Log.Error(GameActivity.LogTag, "Falha ao refazer o patch do Everest: " + e);
+					AppLog.Error(GameActivity.LogTag, "Falha ao refazer o patch do Everest: " + e);
 					string stale = EverestInstaller.PatchedDll(context);
 					if (File.Exists(stale))
 						File.Delete(stale);

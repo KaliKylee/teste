@@ -565,7 +565,7 @@ namespace CelesteAndroid
 				}
 				catch (Exception e)
 				{
-					Log.Error(GameActivity.LogTag, e.ToString());
+					AppLog.Error(GameActivity.LogTag, e.ToString());
 					error = L.SomethingWrong(e.Message);
 				}
 
@@ -621,7 +621,7 @@ namespace CelesteAndroid
 				}
 				catch (Exception e)
 				{
-					Log.Error(GameActivity.LogTag, e.ToString());
+					AppLog.Error(GameActivity.LogTag, e.ToString());
 					error = L.SomethingWrong(e.Message);
 				}
 
