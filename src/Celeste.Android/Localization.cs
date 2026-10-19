@@ -466,6 +466,24 @@ namespace CelesteAndroid
 			_ => $"\"{name}\" is not a .zip. Everest mods are .zip files.",
 		};
 
+		public static string LogsMenu => T(
+			"Logs", "Logs", "Registros", "ログ", "Journaux", "Log", "Protokoll", "Журнал", "日志", "로그");
+
+		public static string CopyLog => T(
+			"Copiar", "Copy", "Copiar", "コピー", "Copier", "Copia", "Kopieren", "Копировать", "复制", "복사");
+
+		public static string ShareLog => T(
+			"Compartilhar", "Share", "Compartir", "共有", "Partager", "Condividi", "Teilen", "Поделиться", "分享", "공유");
+
+		public static string ClearLog => T(
+			"Limpar", "Clear", "Borrar", "消去", "Effacer", "Cancella", "Löschen", "Очистить", "清除", "지우기");
+
+		public static string LogCopied => T(
+			"Log copiado", "Log copied", "Registro copiado", "ログをコピーしました", "Journal copié", "Log copiato", "Protokoll kopiert", "Журнал скопирован", "日志已复制", "로그를 복사했습니다");
+
+		public static string LogEmpty => T(
+			"Nenhum log ainda.", "No logs yet.", "Aún no hay registros.", "ログはまだありません。", "Aucun journal pour l'instant.", "Nessun log per ora.", "Noch keine Protokolle.", "Журнал пуст.", "暂无日志。", "아직 로그가 없습니다.");
+
 		public static string ShowFps => T(
 			"Mostrar FPS",
 			"Show FPS",

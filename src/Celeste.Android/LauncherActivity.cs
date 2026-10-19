@@ -68,6 +68,7 @@ namespace CelesteAndroid
 
 		protected override void OnCreate(Bundle? savedInstanceState)
 		{
+			AppLog.Init(this, "launcher");
 			CultureFix.Apply();
 			RequestedOrientation = LandscapeLock.Orientation;
 			base.OnCreate(savedInstanceState);
@@ -228,11 +229,12 @@ namespace CelesteAndroid
 
 		private void ShowOptionsMenu()
 		{
-			const int EditControlsId = 0, ShowFpsId = 1, HideTouchId = 2, InstallEverestId = 3, UseEverestId = 4, ImportModsId = 5;
+			const int EditControlsId = 0, ShowFpsId = 1, HideTouchId = 2, InstallEverestId = 3, UseEverestId = 4, ImportModsId = 5, LogsId = 6;
 			var menu = new PopupMenu(this, optionsButton);
 			menu.Menu!.Add(0, EditControlsId, 0, L.EditControls);
 			menu.Menu.Add(0, ShowFpsId, 1, L.ShowFps)!.SetCheckable(true)!.SetChecked(GameOptions.ShowFps(Prefs));
 			menu.Menu.Add(0, HideTouchId, 2, L.HideTouchButtons)!.SetCheckable(true)!.SetChecked(GameOptions.HideTouch(Prefs));
+			menu.Menu.Add(0, LogsId, 6, L.LogsMenu);
 			if (GameInstaller.IsInstalled(this))
 			{
 				menu.Menu.Add(0, InstallEverestId, 3, L.InstallEverest);
@@ -263,6 +265,9 @@ namespace CelesteAndroid
 						break;
 					case ImportModsId:
 						PickMods();
+						break;
+					case LogsId:
+						LogViewer.Show(this, HideSystemBars);
 						break;
 					case ShowFpsId:
 						GameOptions.SetShowFps(Prefs, !GameOptions.ShowFps(Prefs));
