@@ -3,6 +3,14 @@ using System.IO;
 
 namespace Celeste.Mod
 {
+	public static class patch_BOOT
+	{
+		public static void StartCelesteProcess(string gameDir, bool clearFNAEnv)
+		{
+			(AppContext.GetData("CelesteAndroid.Restart") as Action)?.Invoke();
+		}
+	}
+
 	public static partial class patch_Everest
 	{
 		private static string AndroidGameDir => AppContext.GetData("CelesteAndroid.GameDir") as string ?? "/";
