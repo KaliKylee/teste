@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
 using System.Runtime.Loader;
+using Android.App;
 using Android.Content;
 using Android.Util;
 
@@ -40,6 +41,9 @@ namespace CelesteAndroid
 				if (!File.Exists(launchFile))
 					File.WriteAllText(launchFile, "--disable-splash\n");
 				InstallDiagnostics(gameDir);
+				PrepareEverestFiles(context, gameDir, everestDir, dll);
+				if (context is Activity activity)
+					AppContext.SetData("CelesteAndroid.Restart", (Action)(() => RestartGame(activity)));
 				PatchMonoModCoreForAndroid(everestDir);
 				ForceLinuxPlatform();
 				AssemblyLoadContext.Default.Resolving += (ctx, name) =>
@@ -100,6 +104,58 @@ namespace CelesteAndroid
 				if (everest)
 					DumpEverestLogs(gameDir);
 			}
+		}
+
+		private static void CopyIfDifferent(string source, string dest)
+		{
+			if (!File.Exists(source))
+				return;
+			if (File.Exists(dest) && new FileInfo(dest).Length == new FileInfo(source).Length)
+				return;
+			File.Copy(source, dest, overwrite: true);
+		}
+
+		private static void CopyAsset(Context context, string asset, string dest)
+		{
+			if (File.Exists(dest))
+				return;
+			using Stream input = context.Assets!.Open(asset);
+			using FileStream output = File.Create(dest);
+			input.CopyTo(output);
+		}
+
+		private static void PrepareEverestFiles(Context context, string gameDir, string everestDir, string dll)
+		{
+			try
+			{
+				string rules = Path.Combine(everestDir, "Celeste.Mod.mm.dll");
+				foreach (string target in new[] { Path.GetDirectoryName(dll)!, gameDir })
+					CopyIfDifferent(rules, Path.Combine(target, "Celeste.Mod.mm.dll"));
+
+				foreach (string name in context.Assets!.List("patcher/refs") ?? Array.Empty<string>())
+					CopyAsset(context, "patcher/refs/" + name, Path.Combine(gameDir, Path.GetFileNameWithoutExtension(name)));
+				CopyAsset(context, "patcher/FNA.dll", Path.Combine(gameDir, "FNA"));
+			}
+			catch (Exception e)
+			{
+				AppLog.Warn(GameActivity.LogTag, "Falha ao preparar os arquivos do Everest: " + e);
+			}
+		}
+
+		private static void RestartGame(Activity activity)
+		{
+			AppLog.Info(GameActivity.LogTag, "Everest pediu reinício; reiniciando o jogo.");
+			var game = new Intent(activity, typeof(GameActivity));
+			if (activity.Intent?.Extras != null)
+				game.PutExtras(activity.Intent.Extras);
+			game.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
+
+			var restart = new Intent(activity, typeof(RestartActivity));
+			restart.PutExtra(RestartActivity.ExtraGame, game);
+			restart.PutExtra(RestartActivity.ExtraPid, Android.OS.Process.MyPid());
+			restart.AddFlags(ActivityFlags.NewTask);
+			activity.StartActivity(restart);
+			Task.Delay(300).ContinueWith(_ => Android.OS.Process.KillProcess(Android.OS.Process.MyPid()));
 		}
 
 		private static void PatchMonoModCoreForAndroid(string everestDir)
