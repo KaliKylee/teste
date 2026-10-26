@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Text;
 using Android.App;
 using Android.Content;
 using Android.Graphics;
@@ -11,7 +13,6 @@ namespace CelesteAndroid
 	internal static class LogViewer
 	{
 		private const int ViewChars = 100_000;
-		private const int ShareChars = 200_000;
 
 		public static void Show(Activity activity, Action? onClosed = null)
 		{
@@ -33,7 +34,7 @@ namespace CelesteAndroid
 				.SetTitle(L.LogsMenu)!
 				.SetView(scroll)!
 				.SetPositiveButton(L.CopyLog, (IDialogInterfaceOnClickListener?)null)!
-				.SetNeutralButton(L.ShareLog, (IDialogInterfaceOnClickListener?)null)!
+				.SetNeutralButton(L.SaveLog, (IDialogInterfaceOnClickListener?)null)!
 				.SetNegativeButton(L.ClearLog, (IDialogInterfaceOnClickListener?)null)!
 				.Create()!;
 			dialog.DismissEvent += (_, _) => onClosed?.Invoke();
@@ -45,23 +46,56 @@ namespace CelesteAndroid
 
 			dialog.GetButton((int)DialogButtonType.Positive)!.Click += (_, _) =>
 			{
-				var clipboard = (ClipboardManager)activity.GetSystemService(Context.ClipboardService)!;
-				clipboard.PrimaryClip = ClipData.NewPlainText("log", AppLog.ReadAll(activity));
-				Toast.MakeText(activity, L.LogCopied, ToastLength.Short)!.Show();
+				try
+				{
+					var clipboard = (ClipboardManager)activity.GetSystemService(Context.ClipboardService)!;
+					clipboard.PrimaryClip = ClipData.NewPlainText("log", text.Text);
+					Toast.MakeText(activity, L.LogCopied, ToastLength.Short)!.Show();
+				}
+				catch (Exception e)
+				{
+					Toast.MakeText(activity, e.Message, ToastLength.Long)!.Show();
+				}
 			};
 			dialog.GetButton((int)DialogButtonType.Neutral)!.Click += (_, _) =>
 			{
-				string all = AppLog.ReadAll(activity, ShareChars);
-				var send = new Intent(Intent.ActionSend);
-				send.SetType("text/plain");
-				send.PutExtra(Intent.ExtraText, all);
-				activity.StartActivity(Intent.CreateChooser(send, L.ShareLog));
+				try
+				{
+					string where = SaveToDownloads(activity, AppLog.ReadAll(activity, 1_000_000));
+					Toast.MakeText(activity, L.LogSaved(where), ToastLength.Long)!.Show();
+				}
+				catch (Exception e)
+				{
+					Toast.MakeText(activity, e.Message, ToastLength.Long)!.Show();
+				}
 			};
 			dialog.GetButton((int)DialogButtonType.Negative)!.Click += (_, _) =>
 			{
 				AppLog.Clear(activity);
 				text.Text = L.LogEmpty;
 			};
+		}
+
+		private static string SaveToDownloads(Activity activity, string content)
+		{
+			string name = $"celeste-log-{DateTime.Now:yyyyMMdd-HHmmss}.txt";
+			if (OperatingSystem.IsAndroidVersionAtLeast(29))
+			{
+				var values = new ContentValues();
+				values.Put("_display_name", name);
+				values.Put("mime_type", "text/plain");
+				values.Put("relative_path", "Download");
+				Android.Net.Uri? uri = activity.ContentResolver!.Insert(Android.Net.Uri.Parse("content://media/external/downloads")!, values);
+				if (uri == null)
+					throw new IOException("Não foi possível criar o arquivo em Downloads.");
+				using Stream stream = activity.ContentResolver.OpenOutputStream(uri)!;
+				using var writer = new StreamWriter(stream, new UTF8Encoding(false));
+				writer.Write(content);
+				return "Downloads/" + name;
+			}
+			string path = Path.Combine(activity.GetExternalFilesDir(null)!.AbsolutePath, name);
+			File.WriteAllText(path, content);
+			return path;
 		}
 	}
 }

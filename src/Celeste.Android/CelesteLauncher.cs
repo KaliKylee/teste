@@ -41,10 +41,10 @@ namespace CelesteAndroid
 				if (!File.Exists(launchFile))
 					File.WriteAllText(launchFile, "--disable-splash\n");
 				InstallDiagnostics(gameDir);
-				PrepareEverestFiles(context, gameDir, everestDir, dll);
 				if (context is Activity activity)
 					AppContext.SetData("CelesteAndroid.Restart", (Action)(() => RestartGame(activity)));
 				PatchMonoModCoreForAndroid(everestDir);
+				PrepareEverestFiles(context, gameDir, everestDir, dll);
 				ForceLinuxPlatform();
 				AssemblyLoadContext.Default.Resolving += (ctx, name) =>
 				{
@@ -110,7 +110,9 @@ namespace CelesteAndroid
 		{
 			if (!File.Exists(source))
 				return;
-			if (File.Exists(dest) && new FileInfo(dest).Length == new FileInfo(source).Length)
+			if (File.Exists(dest)
+				&& new FileInfo(dest).Length == new FileInfo(source).Length
+				&& File.GetLastWriteTimeUtc(dest) >= File.GetLastWriteTimeUtc(source))
 				return;
 			File.Copy(source, dest, overwrite: true);
 		}
@@ -132,8 +134,15 @@ namespace CelesteAndroid
 				foreach (string target in new[] { Path.GetDirectoryName(dll)!, gameDir })
 					CopyIfDifferent(rules, Path.Combine(target, "Celeste.Mod.mm.dll"));
 
+				foreach (string file in Directory.GetFiles(everestDir, "*.dll"))
+					CopyIfDifferent(file, Path.Combine(gameDir, Path.GetFileName(file)));
+
 				foreach (string name in context.Assets!.List("patcher/refs") ?? Array.Empty<string>())
+				{
+					CopyAsset(context, "patcher/refs/" + name, Path.Combine(gameDir, name));
 					CopyAsset(context, "patcher/refs/" + name, Path.Combine(gameDir, Path.GetFileNameWithoutExtension(name)));
+				}
+				CopyAsset(context, "patcher/FNA.dll", Path.Combine(gameDir, "FNA.dll"));
 				CopyAsset(context, "patcher/FNA.dll", Path.Combine(gameDir, "FNA"));
 			}
 			catch (Exception e)

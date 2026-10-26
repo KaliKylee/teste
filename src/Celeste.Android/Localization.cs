@@ -475,6 +475,21 @@ namespace CelesteAndroid
 		public static string ShareLog => T(
 			"Compartilhar", "Share", "Compartir", "共有", "Partager", "Condividi", "Teilen", "Поделиться", "分享", "공유");
 
+		public static string SaveLog => T(
+			"Salvar", "Save", "Guardar", "保存", "Enregistrer", "Salva", "Speichern", "Сохранить", "保存", "저장");
+
+		public static string LogSaved(string where) => T(
+			$"Log salvo em {where}",
+			$"Log saved to {where}",
+			$"Registro guardado en {where}",
+			$"ログを保存しました: {where}",
+			$"Journal enregistré dans {where}",
+			$"Log salvato in {where}",
+			$"Protokoll gespeichert in {where}",
+			$"Журнал сохранён: {where}",
+			$"日志已保存到 {where}",
+			$"로그를 저장했습니다: {where}");
+
 		public static string ClearLog => T(
 			"Limpar", "Clear", "Borrar", "消去", "Effacer", "Cancella", "Löschen", "Очистить", "清除", "지우기");
 

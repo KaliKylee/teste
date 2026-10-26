@@ -66,8 +66,11 @@ namespace CelesteAndroid
 			Write($"{DateTime.Now:HH:mm:ss.fff} E/{tag}: {message}");
 		}
 
+		private static readonly System.Text.RegularExpressions.Regex AnsiCodes = new("\u001b\\[[0-9;]*m");
+
 		public static void Write(string line)
 		{
+			line = AnsiCodes.Replace(line, "");
 			lock (gate)
 			{
 				try
@@ -88,12 +91,12 @@ namespace CelesteAndroid
 			}
 		}
 
-		public static string ReadAll(Context context, int maxChars = 300_000)
+		public static string ReadAll(Context context, int maxChars = 120_000)
 		{
 			var sb = new StringBuilder();
 			foreach (string name in Names)
-				AppendFile(sb, name + ".log", Path.Combine(LogsDir(context), name + ".log"));
-			AppendFile(sb, "everest-install.log", EverestInstaller.LogFile(context));
+				AppendFile(sb, name + ".log", Path.Combine(LogsDir(context), name + ".log"), lastSessionOnly: true);
+			AppendFile(sb, "everest-install.log", EverestInstaller.LogFile(context), lastSessionOnly: false);
 			string text = sb.ToString();
 			return text.Length > maxChars ? text[^maxChars..] : text;
 		}
@@ -135,7 +138,7 @@ namespace CelesteAndroid
 			};
 		}
 
-		private static void AppendFile(StringBuilder sb, string title, string path)
+		private static void AppendFile(StringBuilder sb, string title, string path, bool lastSessionOnly)
 		{
 			if (!File.Exists(path))
 				return;
@@ -147,6 +150,12 @@ namespace CelesteAndroid
 					fs.Seek(-Tail, SeekOrigin.End);
 				using var reader = new StreamReader(fs, Encoding.UTF8);
 				string content = reader.ReadToEnd();
+				if (lastSessionOnly)
+				{
+					int start = content.LastIndexOf("===== sessão", StringComparison.Ordinal);
+					if (start > 0)
+						content = content[start..];
+				}
 				if (content.Length == 0)
 					return;
 				sb.Append("######## ").Append(title).Append(" ########\n").Append(content);
