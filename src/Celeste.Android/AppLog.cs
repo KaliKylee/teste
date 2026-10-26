@@ -260,6 +260,7 @@ namespace CelesteAndroid
 			thread.Start();
 		}
 
+		[System.Runtime.Versioning.SupportedOSPlatform("android30.0")]
 		private static void LogExitReasons(Context context)
 		{
 			try
@@ -270,8 +271,8 @@ namespace CelesteAndroid
 					return;
 				foreach (ApplicationExitInfo r in list)
 				{
-					string when = DateTimeOffset.FromUnixTimeMilliseconds(r.Timestamp).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
-					Write($"[saída anterior] {when} proc={r.ProcessName} pid={r.Pid} motivo={r.Reason} status={r.Status} desc={r.Description}");
+					string timeText = DateTimeOffset.FromUnixTimeMilliseconds(r.Timestamp).ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
+					Write($"[saída anterior] {timeText} proc={r.ProcessName} pid={r.Pid} motivo={r.Reason} status={r.Status} desc={r.Description}");
 				}
 			}
 			catch (Exception e)

@@ -478,17 +478,17 @@ namespace CelesteAndroid
 		public static string SaveLog => T(
 			"Salvar", "Save", "Guardar", "保存", "Enregistrer", "Salva", "Speichern", "Сохранить", "保存", "저장");
 
-		public static string LogSaved(string where) => T(
-			$"Log salvo em {where}",
-			$"Log saved to {where}",
-			$"Registro guardado en {where}",
-			$"ログを保存しました: {where}",
-			$"Journal enregistré dans {where}",
-			$"Log salvato in {where}",
-			$"Protokoll gespeichert in {where}",
-			$"Журнал сохранён: {where}",
-			$"日志已保存到 {where}",
-			$"로그를 저장했습니다: {where}");
+		public static string LogSaved(string location) => T(
+			$"Log salvo em {location}",
+			$"Log saved to {location}",
+			$"Registro guardado en {location}",
+			$"ログを保存しました: {location}",
+			$"Journal enregistré dans {location}",
+			$"Log salvato in {location}",
+			$"Protokoll gespeichert in {location}",
+			$"Журнал сохранён: {location}",
+			$"日志已保存到 {location}",
+			$"로그를 저장했습니다: {location}");
 
 		public static string ClearLog => T(
 			"Limpar", "Clear", "Borrar", "消去", "Effacer", "Cancella", "Löschen", "Очистить", "清除", "지우기");

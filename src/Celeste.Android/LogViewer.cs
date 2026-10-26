@@ -61,8 +61,8 @@ namespace CelesteAndroid
 			{
 				try
 				{
-					string where = SaveToDownloads(activity, AppLog.ReadAll(activity, 1_000_000));
-					Toast.MakeText(activity, L.LogSaved(where), ToastLength.Long)!.Show();
+					string location = SaveToDownloads(activity, AppLog.ReadAll(activity, 1_000_000));
+					Toast.MakeText(activity, L.LogSaved(location), ToastLength.Long)!.Show();
 				}
 				catch (Exception e)
 				{
