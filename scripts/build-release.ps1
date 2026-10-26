@@ -48,8 +48,13 @@ $flags += "-p:CelesteAbi=$Abi"
 $publish = Join-Path $root 'build\publish'
 Remove-Item -Recurse -Force $publish -ErrorAction SilentlyContinue
 Remove-Item -Recurse -Force (Join-Path $root 'src\Celeste.Android\obj\Release'), (Join-Path $root 'src\Celeste.Android\bin\Release') -ErrorAction SilentlyContinue
-dotnet publish $project -c Release -o $publish @flags @signing -nologo -v q | Out-Host
-if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
+dotnet publish $project -c Release -o $publish @flags @signing -nologo -v q 2>&1 | Tee-Object -Variable publishOutput | Out-Host
+if ($LASTEXITCODE -ne 0) {
+	Write-Host '===== ERROS DO BUILD ====='
+	$publishOutput | ForEach-Object { "$_" } | Where-Object { $_ -match '\berror\b' } | Select-Object -Unique | ForEach-Object { Write-Host $_ }
+	Write-Host '=========================='
+	throw 'publish failed'
+}
 
 $apk = Get-ChildItem $publish -Filter *-Signed.apk | Select-Object -First 1
 
