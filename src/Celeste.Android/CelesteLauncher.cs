@@ -30,7 +30,7 @@ namespace CelesteAndroid
 			AppContext.SetData("CelesteAndroid.ModsDir", EverestInstaller.ModsDir(context));
 
 			string dll = GameInstaller.PatchedDll(context);
-			bool everest = AppContext.GetData("CelesteAndroid.UseEverest") as string == "1" && EverestInstaller.IsInstalled(context);
+			bool everest = AppContext.GetData("CelesteAndroid.UseEverest") as string == "1" && EverestInstaller.IsSupported && EverestInstaller.IsInstalled(context);
 			if (everest)
 			{
 				dll = EverestInstaller.PatchedDll(context);

@@ -484,6 +484,18 @@ namespace CelesteAndroid
 		public static string LogEmpty => T(
 			"Nenhum log ainda.", "No logs yet.", "Aún no hay registros.", "ログはまだありません。", "Aucun journal pour l'instant.", "Nessun log per ora.", "Noch keine Protokolle.", "Журнал пуст.", "暂无日志。", "아직 로그가 없습니다.");
 
+		public static string EverestUnsupported => T(
+			"Everest: só em ARM64 (use o APK 64-bit)",
+			"Everest: ARM64 only (use the 64-bit APK)",
+			"Everest: solo ARM64 (usa el APK de 64 bits)",
+			"Everest: ARM64 のみ（64bit版APKを使用）",
+			"Everest : ARM64 uniquement (utilisez l'APK 64 bits)",
+			"Everest: solo ARM64 (usa l'APK a 64 bit)",
+			"Everest: nur ARM64 (64-Bit-APK verwenden)",
+			"Everest: только ARM64 (используйте 64-битный APK)",
+			"Everest：仅支持 ARM64（请使用 64 位 APK）",
+			"Everest: ARM64 전용 (64비트 APK 사용)");
+
 		public static string ShowFps => T(
 			"Mostrar FPS",
 			"Show FPS",

@@ -28,6 +28,10 @@ namespace CelesteAndroid
 		public static bool HasFiles(Context context) =>
 			File.Exists(Path.Combine(EverestDir(context), "Celeste.Mod.mm.dll"));
 
+		public static bool IsSupported =>
+			System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture is
+				System.Runtime.InteropServices.Architecture.Arm64 or System.Runtime.InteropServices.Architecture.X64;
+
 		public static bool IsInstalled(Context context) =>
 			File.Exists(PatchedDll(context)) && HasFiles(context);
 

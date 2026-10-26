@@ -229,7 +229,7 @@ namespace CelesteAndroid
 
 		private void ShowOptionsMenu()
 		{
-			const int EditControlsId = 0, ShowFpsId = 1, HideTouchId = 2, InstallEverestId = 3, UseEverestId = 4, ImportModsId = 5, LogsId = 6;
+			const int EditControlsId = 0, ShowFpsId = 1, HideTouchId = 2, InstallEverestId = 3, UseEverestId = 4, ImportModsId = 5, LogsId = 6, EverestInfoId = 7;
 			var menu = new PopupMenu(this, optionsButton);
 			menu.Menu!.Add(0, EditControlsId, 0, L.EditControls);
 			menu.Menu.Add(0, ShowFpsId, 1, L.ShowFps)!.SetCheckable(true)!.SetChecked(GameOptions.ShowFps(Prefs));
@@ -237,11 +237,18 @@ namespace CelesteAndroid
 			menu.Menu.Add(0, LogsId, 6, L.LogsMenu);
 			if (GameInstaller.IsInstalled(this))
 			{
-				menu.Menu.Add(0, InstallEverestId, 3, L.InstallEverest);
-				if (EverestInstaller.IsInstalled(this))
+				if (!EverestInstaller.IsSupported)
 				{
-					menu.Menu.Add(0, UseEverestId, 4, L.UseEverest)!.SetCheckable(true)!.SetChecked(GameOptions.UseEverest(Prefs));
-					menu.Menu.Add(0, ImportModsId, 5, L.ImportMods);
+					menu.Menu.Add(0, EverestInfoId, 3, L.EverestUnsupported)!.SetEnabled(false);
+				}
+				else
+				{
+					menu.Menu.Add(0, InstallEverestId, 3, L.InstallEverest);
+					if (EverestInstaller.IsInstalled(this))
+					{
+						menu.Menu.Add(0, UseEverestId, 4, L.UseEverest)!.SetCheckable(true)!.SetChecked(GameOptions.UseEverest(Prefs));
+						menu.Menu.Add(0, ImportModsId, 5, L.ImportMods);
+					}
 				}
 			}
 			menu.MenuItemClick += (_, e) =>
