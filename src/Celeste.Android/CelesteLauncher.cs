@@ -53,7 +53,9 @@ namespace CelesteAndroid
 						if (name.Name == "Celeste")
 							return ctx.LoadFromAssemblyPath(dll);
 						string candidate = Path.Combine(everestDir, name.Name + ".dll");
-						return File.Exists(candidate) ? ctx.LoadFromAssemblyPath(candidate) : null;
+						if (File.Exists(candidate))
+							return ctx.LoadFromAssemblyPath(candidate);
+						return FindLoadedAssembly(name.Name);
 					}
 					catch (Exception e)
 					{
@@ -64,6 +66,19 @@ namespace CelesteAndroid
 			}
 
 			Assembly celeste = AssemblyLoadContext.Default.LoadFromAssemblyPath(dll);
+			if (everest)
+			{
+				SetEntryAssembly(celeste);
+				var reportedNames = new System.Collections.Generic.HashSet<string>();
+				AppDomain.CurrentDomain.AssemblyResolve += (_, resolveArgs) =>
+				{
+					string requested = new AssemblyName(resolveArgs.Name).Name ?? "";
+					Assembly? loaded = FindLoadedAssembly(requested);
+					if (loaded != null && reportedNames.Add(requested))
+						AppLog.Info(GameActivity.LogTag, "AssemblyResolve: " + requested);
+					return loaded;
+				};
+			}
 
 			const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static;
 
@@ -106,6 +121,43 @@ namespace CelesteAndroid
 			}
 		}
 
+		private static Assembly? FindLoadedAssembly(string? simpleName)
+		{
+			if (string.IsNullOrEmpty(simpleName))
+				return null;
+			foreach (AssemblyLoadContext alc in AssemblyLoadContext.All)
+			{
+				foreach (Assembly asm in alc.Assemblies)
+				{
+					if (string.Equals(asm.GetName().Name, simpleName, StringComparison.OrdinalIgnoreCase))
+						return asm;
+				}
+			}
+			return null;
+		}
+
+		private static void SetEntryAssembly(Assembly assembly)
+		{
+			try
+			{
+				foreach (FieldInfo field in typeof(Assembly).GetFields(BindingFlags.Static | BindingFlags.NonPublic))
+				{
+					if (field.FieldType == typeof(Assembly) && field.Name.Contains("entry", StringComparison.OrdinalIgnoreCase))
+					{
+						field.SetValue(null, assembly);
+						AppLog.Info(GameActivity.LogTag, "Entry assembly definido em " + field.Name + " -> " + Assembly.GetEntryAssembly()?.GetName().Name);
+						return;
+					}
+				}
+				string fields = string.Join(", ", typeof(Assembly).GetFields(BindingFlags.Static | BindingFlags.NonPublic).Select(f => f.Name));
+				AppLog.Warn(GameActivity.LogTag, "Campo do entry assembly não encontrado. Campos estáticos: " + fields);
+			}
+			catch (Exception e)
+			{
+				AppLog.Warn(GameActivity.LogTag, "Falha ao definir o entry assembly: " + e.Message);
+			}
+		}
+
 		private static void CopyIfDifferent(string source, string dest)
 		{
 			if (!File.Exists(source))
@@ -135,15 +187,21 @@ namespace CelesteAndroid
 					CopyIfDifferent(rules, Path.Combine(target, "Celeste.Mod.mm.dll"));
 
 				foreach (string file in Directory.GetFiles(everestDir, "*.dll"))
+				{
 					CopyIfDifferent(file, Path.Combine(gameDir, Path.GetFileName(file)));
+					CopyIfDifferent(file, Path.Combine(gameDir, Path.GetFileNameWithoutExtension(file)));
+				}
 
 				foreach (string name in context.Assets!.List("patcher/refs") ?? Array.Empty<string>())
 				{
 					CopyAsset(context, "patcher/refs/" + name, Path.Combine(gameDir, name));
 					CopyAsset(context, "patcher/refs/" + name, Path.Combine(gameDir, Path.GetFileNameWithoutExtension(name)));
 				}
-				CopyAsset(context, "patcher/FNA.dll", Path.Combine(gameDir, "FNA.dll"));
-				CopyAsset(context, "patcher/FNA.dll", Path.Combine(gameDir, "FNA"));
+				foreach (string name in new[] { "FNA", "Steamworks.NET", "MonoMod.Patcher" })
+				{
+					CopyAsset(context, "patcher/" + name + ".dll", Path.Combine(gameDir, name + ".dll"));
+					CopyAsset(context, "patcher/" + name + ".dll", Path.Combine(gameDir, name));
+				}
 			}
 			catch (Exception e)
 			{
