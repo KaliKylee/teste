@@ -142,7 +142,7 @@ namespace CelesteAndroid
 			{
 				foreach (FieldInfo field in typeof(Assembly).GetFields(BindingFlags.Static | BindingFlags.NonPublic))
 				{
-					if (field.FieldType == typeof(Assembly) && field.Name.Contains("entry", StringComparison.OrdinalIgnoreCase))
+					if (field.Name.Contains("entry", StringComparison.OrdinalIgnoreCase) && field.FieldType.IsAssignableFrom(assembly.GetType()))
 					{
 						field.SetValue(null, assembly);
 						AppLog.Info(GameActivity.LogTag, "Entry assembly definido em " + field.Name + " -> " + Assembly.GetEntryAssembly()?.GetName().Name);
