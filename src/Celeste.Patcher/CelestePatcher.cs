@@ -51,7 +51,7 @@ namespace CelesteAndroid.Patcher
 				RunPatch(mmhook, mmhook + ".tmp", new[] { everestMm }, deps, log, finalize: false, ReadingMode.Immediate);
 				File.Move(mmhook + ".tmp", mmhook, overwrite: true);
 			});
-			Stage("4/4 patches do Android", () => RunPatch(stage1, outputDll, new[] { androidMod }, deps, log, finalize: true));
+			Stage("4/4 patches do Android", () => RunPatch(stage1, outputDll, new[] { androidMod }, deps, log, finalize: true, publicize: true));
 			File.Delete(stage1);
 			log($"Celeste + Everest patcheado: {outputDll}");
 		}
@@ -68,7 +68,7 @@ namespace CelesteAndroid.Patcher
 			return $"{inner.GetType().Name}: {inner.Message} @ {string.Join(" < ", frames)}";
 		}
 
-		private static void RunPatch(string input, string output, IEnumerable<string> mods, IEnumerable<string> dependencyDirs, Action<string> log, bool finalize, ReadingMode readingMode = ReadingMode.Deferred)
+		private static void RunPatch(string input, string output, IEnumerable<string> mods, IEnumerable<string> dependencyDirs, Action<string> log, bool finalize, ReadingMode readingMode = ReadingMode.Deferred, bool publicize = false)
 		{
 			Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
 
@@ -87,6 +87,9 @@ namespace CelesteAndroid.Patcher
 			modder.MapDependencies();
 			modder.AutoPatch();
 
+			if (publicize)
+				Publicize(modder.Module);
+
 			if (finalize)
 			{
 				ModuleDefinition module = modder.Module;
@@ -96,6 +99,23 @@ namespace CelesteAndroid.Patcher
 			}
 
 			modder.Write();
+		}
+
+		private static void Publicize(ModuleDefinition module)
+		{
+			foreach (TypeDefinition type in module.GetTypes())
+			{
+				type.Attributes = (type.Attributes & ~Mono.Cecil.TypeAttributes.VisibilityMask)
+					| (type.IsNested ? Mono.Cecil.TypeAttributes.NestedPublic : Mono.Cecil.TypeAttributes.Public);
+				foreach (FieldDefinition field in type.Fields)
+					field.Attributes = (field.Attributes & ~Mono.Cecil.FieldAttributes.FieldAccessMask) | Mono.Cecil.FieldAttributes.Public;
+				foreach (MethodDefinition method in type.Methods)
+				{
+					if (method.IsConstructor && method.IsStatic)
+						continue;
+					method.Attributes = (method.Attributes & ~Mono.Cecil.MethodAttributes.MemberAccessMask) | Mono.Cecil.MethodAttributes.Public;
+				}
+			}
 		}
 
 		private static void GenerateHooks(string input, string mmhookOutput, string everestDir, IEnumerable<string> dependencyDirs, Action<string> log)
