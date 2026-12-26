@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Android.App;
@@ -35,7 +34,6 @@ namespace CelesteAndroid
 		private const int RequestSaves = 3;
 		private const int RequestSavesZip = 4;
 		private const int RequestSavesExport = 5;
-		private const int RequestMods = 6;
 
 		private static readonly Color Night = Color.ParseColor("#120C22");
 		private static readonly Color Accent = Color.ParseColor("#F2B8D8");
@@ -68,7 +66,6 @@ namespace CelesteAndroid
 
 		protected override void OnCreate(Bundle? savedInstanceState)
 		{
-			AppLog.Init(this, "launcher");
 			CultureFix.Apply();
 			RequestedOrientation = LandscapeLock.Orientation;
 			base.OnCreate(savedInstanceState);
@@ -229,28 +226,13 @@ namespace CelesteAndroid
 
 		private void ShowOptionsMenu()
 		{
-			const int EditControlsId = 0, ShowFpsId = 1, HideTouchId = 2, InstallEverestId = 3, UseEverestId = 4, ImportModsId = 5, LogsId = 6, EverestInfoId = 7;
+			const int EditControlsId = 0, ShowFpsId = 1, HideTouchId = 2, DynamicJoystickId = 3, FpsLimitId = 4;
 			var menu = new PopupMenu(this, optionsButton);
 			menu.Menu!.Add(0, EditControlsId, 0, L.EditControls);
 			menu.Menu.Add(0, ShowFpsId, 1, L.ShowFps)!.SetCheckable(true)!.SetChecked(GameOptions.ShowFps(Prefs));
 			menu.Menu.Add(0, HideTouchId, 2, L.HideTouchButtons)!.SetCheckable(true)!.SetChecked(GameOptions.HideTouch(Prefs));
-			menu.Menu.Add(0, LogsId, 6, L.LogsMenu);
-			if (GameInstaller.IsInstalled(this))
-			{
-				if (!EverestInstaller.IsSupported)
-				{
-					menu.Menu.Add(0, EverestInfoId, 3, L.EverestUnsupported)!.SetEnabled(false);
-				}
-				else
-				{
-					menu.Menu.Add(0, InstallEverestId, 3, L.InstallEverest);
-					if (EverestInstaller.IsInstalled(this))
-					{
-						menu.Menu.Add(0, UseEverestId, 4, L.UseEverest)!.SetCheckable(true)!.SetChecked(GameOptions.UseEverest(Prefs));
-						menu.Menu.Add(0, ImportModsId, 5, L.ImportMods);
-					}
-				}
-			}
+			menu.Menu.Add(0, DynamicJoystickId, 3, L.DynamicJoystick)!.SetCheckable(true)!.SetChecked(GameOptions.DynamicJoystick(Prefs));
+			menu.Menu.Add(0, FpsLimitId, 4, L.FpsLimit + ": " + FpsOptions.Normalize(GameOptions.FpsLimit(Prefs), FpsOptions.Supported(this)));
 			menu.MenuItemClick += (_, e) =>
 			{
 				switch (e.Item!.ItemId)
@@ -258,35 +240,35 @@ namespace CelesteAndroid
 					case EditControlsId:
 						StartActivity(new Intent(this, typeof(ControlsEditorActivity)));
 						break;
-					case InstallEverestId:
-						if (!busy)
-							RunJob(installer =>
-							{
-								installer.InstallEverest();
-								GameOptions.SetUseEverest(Prefs, true);
-								return L.EverestInstalled;
-							});
-						break;
-					case UseEverestId:
-						GameOptions.SetUseEverest(Prefs, !GameOptions.UseEverest(Prefs));
-						break;
-					case ImportModsId:
-						PickMods();
-						break;
-					case LogsId:
-						LogViewer.Show(this, HideSystemBars);
-						break;
 					case ShowFpsId:
 						GameOptions.SetShowFps(Prefs, !GameOptions.ShowFps(Prefs));
 						break;
+					case DynamicJoystickId:
+						GameOptions.SetDynamicJoystick(Prefs, !GameOptions.DynamicJoystick(Prefs));
+						break;
 					case HideTouchId:
 						GameOptions.SetHideTouch(Prefs, !GameOptions.HideTouch(Prefs));
+						break;
+					case FpsLimitId:
+						ShowFpsLimitDialog();
 						break;
 				}
 				HideSystemBars();
 			};
 			menu.DismissEvent += (_, _) => HideSystemBars();
 			menu.Show();
+		}
+
+		private void ShowFpsLimitDialog()
+		{
+			int[] options = FpsOptions.Supported(this);
+			string[] labels = options.Select(fps => fps + " FPS").ToArray();
+			AlertDialog dialog = new AlertDialog.Builder(this)!
+				.SetTitle(L.FpsLimit)!
+				.SetItems(labels, (_, e) => GameOptions.SetFpsLimit(Prefs, options[e.Which]))!
+				.Create()!;
+			dialog.DismissEvent += (_, _) => HideSystemBars();
+			dialog.Show();
 		}
 
 		private void LoadArt()
@@ -402,8 +384,9 @@ namespace CelesteAndroid
 				intent.PutExtra(GameActivity.ExtraDriver, GraphicsDriver.OpenGL);
 			intent.PutExtra(GameActivity.ExtraShowFps, GameOptions.ShowFps(Prefs));
 			intent.PutExtra(GameActivity.ExtraHideTouch, GameOptions.HideTouch(Prefs));
+			intent.PutExtra(GameActivity.ExtraDynamicJoystick, GameOptions.DynamicJoystick(Prefs));
 			intent.PutExtra(GameActivity.ExtraTouchOpacity, GameOptions.Opacity(Prefs));
-			intent.PutExtra(GameActivity.ExtraUseEverest, GameOptions.UseEverest(Prefs));
+			intent.PutExtra(GameActivity.ExtraFpsLimit, GameOptions.FpsLimit(Prefs));
 			StartActivity(intent);
 		}
 
@@ -427,41 +410,9 @@ namespace CelesteAndroid
 			StartActivityForResult(intent, RequestZip);
 		}
 
-		private void PickMods()
-		{
-			var intent = new Intent(Intent.ActionOpenDocument);
-			intent.AddCategory(Intent.CategoryOpenable);
-			intent.SetType("*/*");
-			intent.PutExtra(Intent.ExtraMimeTypes, new[] { "application/zip", "application/x-zip-compressed" });
-			intent.PutExtra(Intent.ExtraAllowMultiple, true);
-			StartActivityForResult(intent, RequestMods);
-		}
-
 		protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
 		{
 			base.OnActivityResult(requestCode, resultCode, data);
-			if (requestCode == RequestMods)
-			{
-				if (resultCode != Result.Ok || data == null)
-					return;
-				var uris = new List<Uri>();
-				if (data.ClipData != null)
-				{
-					for (int i = 0; i < data.ClipData.ItemCount; i++)
-					{
-						Uri? item = data.ClipData.GetItemAt(i)?.Uri;
-						if (item != null)
-							uris.Add(item);
-					}
-				}
-				else if (data.Data != null)
-				{
-					uris.Add(data.Data);
-				}
-				if (uris.Count > 0)
-					RunJob(installer => L.ModsImported(installer.ImportMods(uris)));
-				return;
-			}
 			Uri? uri = data?.Data;
 			if (resultCode != Result.Ok || uri == null)
 				return;
@@ -572,7 +523,7 @@ namespace CelesteAndroid
 				}
 				catch (Exception e)
 				{
-					AppLog.Error(GameActivity.LogTag, e.ToString());
+					Log.Error(GameActivity.LogTag, e.ToString());
 					error = L.SomethingWrong(e.Message);
 				}
 
@@ -628,7 +579,7 @@ namespace CelesteAndroid
 				}
 				catch (Exception e)
 				{
-					AppLog.Error(GameActivity.LogTag, e.ToString());
+					Log.Error(GameActivity.LogTag, e.ToString());
 					error = L.SomethingWrong(e.Message);
 				}
 

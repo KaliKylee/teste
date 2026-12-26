@@ -7,9 +7,18 @@ namespace CelesteAndroid
 		private const string PrefShowFps = "show_fps";
 		private const string PrefHideTouch = "hide_touch";
 		private const string PrefOpacity = "touch_opacity";
-		private const string PrefUseEverest = "use_everest";
 
 		public const int DefaultOpacity = 45;
+
+		public static bool DynamicJoystick(ISharedPreferences prefs) => prefs.GetBoolean("dynamic_joystick", false);
+
+		public static void SetDynamicJoystick(ISharedPreferences prefs, bool value) =>
+			prefs.Edit()!.PutBoolean("dynamic_joystick", value)!.Apply();
+
+		public static int FpsLimit(ISharedPreferences prefs) => prefs.GetInt("fps_limit", FpsOptions.Default);
+
+		public static void SetFpsLimit(ISharedPreferences prefs, int fps) =>
+			prefs.Edit()!.PutInt("fps_limit", fps)!.Apply();
 
 		public static ISharedPreferences Prefs(Context context) =>
 			context.GetSharedPreferences("launcher", FileCreationMode.Private)!;
@@ -18,11 +27,6 @@ namespace CelesteAndroid
 
 		public static void SetShowFps(ISharedPreferences prefs, bool value) =>
 			prefs.Edit()!.PutBoolean(PrefShowFps, value)!.Apply();
-
-		public static bool UseEverest(ISharedPreferences prefs) => prefs.GetBoolean(PrefUseEverest, false);
-
-		public static void SetUseEverest(ISharedPreferences prefs, bool value) =>
-			prefs.Edit()!.PutBoolean(PrefUseEverest, value)!.Apply();
 
 		public static bool HideTouch(ISharedPreferences prefs) => prefs.GetBoolean(PrefHideTouch, false);
 

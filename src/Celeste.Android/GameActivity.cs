@@ -28,7 +28,8 @@ namespace CelesteAndroid
 		public const string ExtraShowFps = "show_fps";
 		public const string ExtraHideTouch = "hide_touch";
 		public const string ExtraTouchOpacity = "touch_opacity";
-		public const string ExtraUseEverest = "use_everest";
+		public const string ExtraDynamicJoystick = "dynamic_joystick";
+		public const string ExtraFpsLimit = "fps_limit";
 
 		private const int SurviveMs = 15000, QuickExitMs = 5000;
 		private static System.Threading.Timer? surviveTimer;
@@ -44,10 +45,14 @@ namespace CelesteAndroid
 
 		protected override void OnCreate(Bundle? savedInstanceState)
 		{
-			AppLog.Init(this, "game");
 			CultureFix.Apply();
 			RequestedOrientation = LandscapeLock.Orientation;
+			int[] supportedFps = FpsOptions.Supported(this);
+			int fpsLimit = FpsOptions.Normalize(Intent?.GetIntExtra(ExtraFpsLimit, FpsOptions.Default) ?? FpsOptions.Default, supportedFps);
+			AppContext.SetData("CelesteAndroid.FpsLimit", fpsLimit.ToString(System.Globalization.CultureInfo.InvariantCulture));
+			AppContext.SetData("CelesteAndroid.FpsLimits", string.Join(",", supportedFps));
 			base.OnCreate(savedInstanceState);
+			FpsOptions.ApplyRefreshRate(this, fpsLimit);
 			Org.Fmod.FMOD.Init(this);
 		}
 
@@ -66,9 +71,9 @@ namespace CelesteAndroid
 			CultureFix.Apply();
 			surviveTimer = new System.Threading.Timer(_ => GraphicsDriver.MarkLaunchOk(this), null, SurviveMs, System.Threading.Timeout.Infinite);
 
-			FNALoggerEXT.LogInfo = msg => AppLog.Info(LogTag, msg);
-			FNALoggerEXT.LogWarn = msg => AppLog.Warn(LogTag, msg);
-			FNALoggerEXT.LogError = msg => AppLog.Error(LogTag, msg);
+			FNALoggerEXT.LogInfo = msg => Log.Info(LogTag, msg);
+			FNALoggerEXT.LogWarn = msg => Log.Warn(LogTag, msg);
+			FNALoggerEXT.LogError = msg => Log.Error(LogTag, msg);
 
 			SDL3.SDL.SDL_SetHint("SDL_ORIENTATIONS", "LandscapeLeft LandscapeRight");
 
@@ -76,9 +81,9 @@ namespace CelesteAndroid
 			if (!string.IsNullOrEmpty(driver))
 				SDL3.SDL.SDL_SetHint("FNA3D_FORCE_DRIVER", driver);
 
+			AppContext.SetData("CelesteAndroid.DynamicJoystick", Intent?.GetBooleanExtra(ExtraDynamicJoystick, false) == true ? "1" : "0");
 			AppContext.SetData("CelesteAndroid.ShowFps", Intent?.GetBooleanExtra(ExtraShowFps, false) == true ? "1" : "0");
 			AppContext.SetData("CelesteAndroid.HideTouch", Intent?.GetBooleanExtra(ExtraHideTouch, false) == true ? "1" : "0");
-			AppContext.SetData("CelesteAndroid.UseEverest", Intent?.GetBooleanExtra(ExtraUseEverest, false) == true ? "1" : "0");
 			AppContext.SetData("CelesteAndroid.TouchOpacity",
 				(Intent?.GetIntExtra(ExtraTouchOpacity, GameOptions.DefaultOpacity) ?? GameOptions.DefaultOpacity).ToString(System.Globalization.CultureInfo.InvariantCulture));
 
@@ -90,14 +95,14 @@ namespace CelesteAndroid
 				}
 				else
 				{
-					AppLog.Warn(LogTag, "Jogo não instalado; rodando HelloGame.");
+					Log.Warn(LogTag, "Jogo não instalado; rodando HelloGame.");
 					using HelloGame game = new();
 					game.Run();
 				}
 			}
 			catch (Exception e)
 			{
-				AppLog.Error(LogTag, (e is TargetInvocationException { InnerException: not null } tie ? tie.InnerException! : e).ToString());
+				Log.Error(LogTag, (e is TargetInvocationException { InnerException: not null } tie ? tie.InnerException! : e).ToString());
 				throw;
 			}
 		}

@@ -358,159 +358,6 @@ namespace CelesteAndroid
 			"大小",
 			"크기");
 
-		public static string InstallEverest => T(
-			"Instalar Everest (mods) — experimental",
-			"Install Everest (mods) — experimental",
-			"Instalar Everest (mods) — experimental",
-			"Everest（Mod）をインストール — 実験的",
-			"Installer Everest (mods) — expérimental",
-			"Installa Everest (mod) — sperimentale",
-			"Everest (Mods) installieren — experimentell",
-			"Установить Everest (моды) — экспериментально",
-			"安装 Everest（模组）— 实验性",
-			"Everest(모드) 설치 — 실험적");
-
-		public static string UseEverest => T(
-			"Usar Everest (mods)",
-			"Use Everest (mods)",
-			"Usar Everest (mods)",
-			"Everest（Mod）を使う",
-			"Utiliser Everest (mods)",
-			"Usa Everest (mod)",
-			"Everest (Mods) verwenden",
-			"Использовать Everest (моды)",
-			"使用 Everest（模组）",
-			"Everest(모드) 사용");
-
-		public static string EverestDownloading => T(
-			"Baixando o Everest…",
-			"Downloading Everest…",
-			"Descargando Everest…",
-			"Everest をダウンロード中…",
-			"Téléchargement d'Everest…",
-			"Download di Everest…",
-			"Everest wird heruntergeladen…",
-			"Загрузка Everest…",
-			"正在下载 Everest…",
-			"Everest 다운로드 중…");
-
-		public static string EverestPatching => T(
-			"Instalando o Everest no jogo (pode demorar)…",
-			"Installing Everest into the game (this can take a while)…",
-			"Instalando Everest en el juego (puede tardar)…",
-			"ゲームに Everest をインストール中（時間がかかります）…",
-			"Installation d'Everest dans le jeu (peut être long)…",
-			"Installazione di Everest nel gioco (può richiedere tempo)…",
-			"Everest wird ins Spiel installiert (kann dauern)…",
-			"Установка Everest в игру (это может занять время)…",
-			"正在将 Everest 安装到游戏（可能需要一些时间）…",
-			"게임에 Everest 설치 중(시간이 걸릴 수 있음)…");
-
-		public static string EverestInstalled => T(
-			"Everest instalado!",
-			"Everest installed!",
-			"¡Everest instalado!",
-			"Everest をインストールしました！",
-			"Everest installé !",
-			"Everest installato!",
-			"Everest installiert!",
-			"Everest установлен!",
-			"Everest 已安装！",
-			"Everest 설치 완료!");
-
-		public static string EverestNeedsGame => T(
-			"Importe os arquivos do jogo antes de instalar o Everest.",
-			"Import the game files before installing Everest.",
-			"Importa los archivos del juego antes de instalar Everest.",
-			"Everest をインストールする前にゲームファイルを読み込んでください。",
-			"Importez les fichiers du jeu avant d'installer Everest.",
-			"Importa i file del gioco prima di installare Everest.",
-			"Importiere zuerst die Spieldateien, bevor du Everest installierst.",
-			"Сначала импортируйте файлы игры, затем установите Everest.",
-			"请先导入游戏文件，再安装 Everest。",
-			"Everest를 설치하기 전에 게임 파일을 가져오세요.");
-
-		public static string EverestFailed(string detail) => Current switch
-		{
-			Lang.Pt => "Falha ao instalar o Everest: " + detail,
-			_ => "Failed to install Everest: " + detail,
-		};
-
-		public static string ImportMods => T(
-			"Importar mods (.zip)",
-			"Import mods (.zip)",
-			"Importar mods (.zip)",
-			"MODをインポート（.zip）",
-			"Importer des mods (.zip)",
-			"Importa mod (.zip)",
-			"Mods importieren (.zip)",
-			"Импортировать моды (.zip)",
-			"导入模组（.zip）",
-			"모드 가져오기 (.zip)");
-
-		public static string ModsImported(int n) => T(
-			$"✓  {n} mod(s) importado(s)",
-			$"✓  {n} mod(s) imported",
-			$"✓  {n} mod(s) importado(s)",
-			$"✓  MODを{n}件インポートしました",
-			$"✓  {n} mod(s) importé(s)",
-			$"✓  {n} mod importato/i",
-			$"✓  {n} Mod(s) importiert",
-			$"✓  Импортировано модов: {n}",
-			$"✓  已导入 {n} 个模组",
-			$"✓  모드 {n}개를 가져왔습니다");
-
-		public static string ModNotZip(string name) => Current switch
-		{
-			Lang.Pt => $"\"{name}\" não é um .zip. Mods do Everest são arquivos .zip.",
-			_ => $"\"{name}\" is not a .zip. Everest mods are .zip files.",
-		};
-
-		public static string LogsMenu => T(
-			"Logs", "Logs", "Registros", "ログ", "Journaux", "Log", "Protokoll", "Журнал", "日志", "로그");
-
-		public static string CopyLog => T(
-			"Copiar", "Copy", "Copiar", "コピー", "Copier", "Copia", "Kopieren", "Копировать", "复制", "복사");
-
-		public static string ShareLog => T(
-			"Compartilhar", "Share", "Compartir", "共有", "Partager", "Condividi", "Teilen", "Поделиться", "分享", "공유");
-
-		public static string SaveLog => T(
-			"Salvar", "Save", "Guardar", "保存", "Enregistrer", "Salva", "Speichern", "Сохранить", "保存", "저장");
-
-		public static string LogSaved(string location) => T(
-			$"Log salvo em {location}",
-			$"Log saved to {location}",
-			$"Registro guardado en {location}",
-			$"ログを保存しました: {location}",
-			$"Journal enregistré dans {location}",
-			$"Log salvato in {location}",
-			$"Protokoll gespeichert in {location}",
-			$"Журнал сохранён: {location}",
-			$"日志已保存到 {location}",
-			$"로그를 저장했습니다: {location}");
-
-		public static string ClearLog => T(
-			"Limpar", "Clear", "Borrar", "消去", "Effacer", "Cancella", "Löschen", "Очистить", "清除", "지우기");
-
-		public static string LogCopied => T(
-			"Log copiado", "Log copied", "Registro copiado", "ログをコピーしました", "Journal copié", "Log copiato", "Protokoll kopiert", "Журнал скопирован", "日志已复制", "로그를 복사했습니다");
-
-		public static string LogEmpty => T(
-			"Nenhum log ainda.", "No logs yet.", "Aún no hay registros.", "ログはまだありません。", "Aucun journal pour l'instant.", "Nessun log per ora.", "Noch keine Protokolle.", "Журнал пуст.", "暂无日志。", "아직 로그가 없습니다.");
-
-		public static string EverestUnsupported => T(
-			"Everest: só em ARM64 (use o APK 64-bit)",
-			"Everest: ARM64 only (use the 64-bit APK)",
-			"Everest: solo ARM64 (usa el APK de 64 bits)",
-			"Everest: ARM64 のみ（64bit版APKを使用）",
-			"Everest : ARM64 uniquement (utilisez l'APK 64 bits)",
-			"Everest: solo ARM64 (usa l'APK a 64 bit)",
-			"Everest: nur ARM64 (64-Bit-APK verwenden)",
-			"Everest: только ARM64 (используйте 64-битный APK)",
-			"Everest：仅支持 ARM64（请使用 64 位 APK）",
-			"Everest: ARM64 전용 (64비트 APK 사용)");
-
 		public static string ShowFps => T(
 			"Mostrar FPS",
 			"Show FPS",
@@ -629,6 +476,12 @@ namespace CelesteAndroid
 			new[] { "FPS ↖ Верх слева", "FPS ↗ Верх справа", "FPS ↙ Низ слева", "FPS ↘ Низ справа" },
 			new[] { "FPS ↖ 左上", "FPS ↗ 右上", "FPS ↙ 左下", "FPS ↘ 右下" },
 			new[] { "FPS ↖ 좌상단", "FPS ↗ 우상단", "FPS ↙ 좌하단", "FPS ↘ 우하단" });
+
+		public static string FpsLimit => T(
+			"Limite de FPS", "FPS limit", "Límite de FPS", "FPS上限", "Limite de FPS", "Limite FPS", "FPS-Limit", "Лимит FPS", "帧率上限", "FPS 제한");
+
+		public static string DynamicJoystick => T(
+			"Joystick dinâmico (lado esquerdo)", "Dynamic joystick (left side)", "Joystick dinámico (lado izquierdo)", "ダイナミックジョイスティック（左側）", "Joystick dynamique (côté gauche)", "Joystick dinamico (lato sinistro)", "Dynamischer Joystick (linke Seite)", "Динамический стик (слева)", "动态摇杆（左侧）", "다이내믹 조이스틱 (왼쪽)");
 
 		public static string DirAnalog => T(
 			"Direcional: Analógico", "D-pad: Analog stick", "Direccional: Analógico", "方向: アナログ", "Direction : Joystick", "Direzionale: Analogico", "Steuerung: Analogstick", "Управление: Стик", "方向：摇杆", "방향: 아날로그");
