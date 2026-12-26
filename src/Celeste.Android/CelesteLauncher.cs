@@ -17,6 +17,9 @@ namespace CelesteAndroid
 		{
 			string gameDir = GameInstaller.GameDir(context);
 			AppLog.Info(GameActivity.LogTag, $"Iniciando Celeste de {gameDir}");
+			AppLog.Info(GameActivity.LogTag, "Runtime: " + System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription
+				+ " | mono=" + (Type.GetType("Mono.Runtime", false) != null)
+				+ " | " + System.Runtime.InteropServices.RuntimeInformation.RuntimeIdentifier);
 
 			AppContext.SetData("CelesteAndroid.Platform", "Android");
 			AppContext.SetData("CelesteAndroid.PrefPath", GameInstaller.UserDir(context));

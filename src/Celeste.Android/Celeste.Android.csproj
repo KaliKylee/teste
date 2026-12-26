@@ -19,6 +19,9 @@
 	<PropertyGroup>
 		<CelesteAbi Condition="'$(CelesteAbi)' == ''">arm64-v8a</CelesteAbi>
 	</PropertyGroup>
+	<PropertyGroup Condition="'$(CelesteRuntime)' == 'coreclr'">
+		<UseMonoRuntime>false</UseMonoRuntime>
+	</PropertyGroup>
 	<PropertyGroup Condition="'$(CelesteAbi)' == 'armeabi-v7a'">
 		<RuntimeIdentifiers>android-arm</RuntimeIdentifiers>
 		<CelesteNativeDir>android-arm</CelesteNativeDir>
