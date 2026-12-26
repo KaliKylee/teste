@@ -2,7 +2,9 @@ param(
 	[switch]$Personal,
 	[switch]$EmbedGame,
 	[ValidateSet('arm64-v8a', 'armeabi-v7a')]
-	[string]$Abi = 'arm64-v8a'
+	[string]$Abi = 'arm64-v8a',
+	[ValidateSet('mono', 'coreclr')]
+	[string]$Runtime = 'mono'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -33,6 +35,7 @@ else {
 & (Join-Path $PSScriptRoot 'generate-game-art.ps1') | Out-Null
 
 $suffix = if ($Abi -eq 'armeabi-v7a') { '-arm32' } else { '' }
+if ($Runtime -eq 'coreclr') { $suffix += '-coreclr' }
 
 if ($Personal) {
 	$name = "CelesteAndroid-$version$suffix-personal.apk"
@@ -44,6 +47,7 @@ else {
 	$flags = @('-p:UseGameArt=false')
 }
 $flags += "-p:CelesteAbi=$Abi"
+$flags += "-p:CelesteRuntime=$Runtime"
 
 $publish = Join-Path $root 'build\publish'
 Remove-Item -Recurse -Force $publish -ErrorAction SilentlyContinue
