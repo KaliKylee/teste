@@ -2,6 +2,12 @@ name: Build APK
 
 on:
   workflow_dispatch:
+    inputs:
+      runtime:
+        description: "Runtime do app (coreclr = experimento, só 64-bit)"
+        type: choice
+        options: [mono, coreclr]
+        default: mono
   push:
     tags: ['v*']
 
@@ -15,17 +21,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - abi: arm64-v8a
-            dir: android-arm64
-            match: arm64
-          - abi: armeabi-v7a
-            dir: android-arm
-            match: armeabi-v7a
+        include: ${{ fromJSON(github.event.inputs.runtime == 'coreclr' && '[{"abi":"arm64-v8a","dir":"android-arm64","match":"arm64"}]' || '[{"abi":"arm64-v8a","dir":"android-arm64","match":"arm64"},{"abi":"armeabi-v7a","dir":"android-arm","match":"armeabi-v7a"}]') }}
     env:
       ABI: ${{ matrix.abi }}
       ABI_DIR: ${{ matrix.dir }}
       ABI_MATCH: ${{ matrix.match }}
+      RUNTIME: ${{ github.event.inputs.runtime || 'mono' }}
       CELESTE_ZIP_URL: ${{ secrets.CELESTE_ZIP_URL }}
       FMOD_ZIP_URL: ${{ secrets.FMOD_ZIP_URL }}
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -147,7 +148,7 @@ jobs:
             Set-Content (Join-Path $dir 'keystore.env')
 
       - name: Build public APK
-        run: scripts\build-release.ps1 -Abi $env:ABI
+        run: scripts\build-release.ps1 -Abi $env:ABI -Runtime $env:RUNTIME
 
       - uses: actions/upload-artifact@v4
         with:
