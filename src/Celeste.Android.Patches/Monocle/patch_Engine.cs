@@ -18,6 +18,14 @@ namespace Monocle
 		private static Texture2D? pillarboxPixel;
 		private static bool pillarboxLoaded;
 
+		private extern void orig_Initialize();
+
+		private void Initialize()
+		{
+			orig_Initialize();
+			FpsLimit.Apply(HostConfig.FpsLimit);
+		}
+
 		[MonoModIgnore]
 		public patch_Engine(int width, int height, int windowWidth, int windowHeight, string windowTitle, bool fullscreen, bool vsync)
 			: base(width, height, windowWidth, windowHeight, windowTitle, fullscreen, vsync)
