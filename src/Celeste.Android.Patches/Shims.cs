@@ -15,6 +15,34 @@ namespace CelesteAndroid
 		public const string HideTouchKey = "CelesteAndroid.HideTouch";
 		public const string TouchOpacityKey = "CelesteAndroid.TouchOpacity";
 
+		public const string FpsLimitKey = "CelesteAndroid.FpsLimit";
+		public const string FpsLimitsKey = "CelesteAndroid.FpsLimits";
+
+		public static int FpsLimit =>
+			int.TryParse(AppContext.GetData(FpsLimitKey) as string, System.Globalization.NumberStyles.Integer,
+				System.Globalization.CultureInfo.InvariantCulture, out int fps) ? fps : 60;
+
+		public static int[] FpsLimits
+		{
+			get
+			{
+				var limits = new System.Collections.Generic.List<int>();
+				foreach (string part in (AppContext.GetData(FpsLimitsKey) as string ?? "").Split(','))
+				{
+					if (int.TryParse(part.Trim(), System.Globalization.NumberStyles.Integer,
+						System.Globalization.CultureInfo.InvariantCulture, out int fps) && fps >= 15 && fps <= 480 && !limits.Contains(fps))
+						limits.Add(fps);
+				}
+				if (limits.Count == 0)
+				{
+					limits.Add(30);
+					limits.Add(60);
+				}
+				limits.Sort();
+				return limits.ToArray();
+			}
+		}
+
 		public static bool DynamicJoystick => AppContext.GetData("CelesteAndroid.DynamicJoystick") as string == "1";
 
 		public static bool ShowFps => AppContext.GetData(ShowFpsKey) as string == "1";
